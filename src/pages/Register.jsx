@@ -1,24 +1,30 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import axios from 'axios';
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import api from "../services/api";
 
-function Register() {
-  const [form, setForm] = useState({ name: '', email: '', password: '' });
-  const [message, setMessage] = useState('');
+export default function Register() {
+  const [form, setForm] = useState({ email: "", password: "" });
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleChange = e => {
+  const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = async e => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setMessage('');
+    setMessage("");
+    setError("");
+    setLoading(true);
 
     try {
-      const res = await axios.post('https://voting-app-g3i0.onrender.com/api/v1/auth/register', form);
-      setMessage('Registration successful! Please verify your email.');
+      await api.post("/auth/register", form);
+      setMessage("Registration successful! Please check your email to verify your account.");
     } catch (err) {
-      setMessage(err.response?.data?.msg || 'Registration failed');
+      setError(err.response?.data?.error || "Registration failed");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -31,8 +37,13 @@ function Register() {
         <h2 className="text-3xl font-bold mb-6 text-center drop-shadow-md">Register</h2>
 
         {message && (
-          <div className="mb-4 text-center text-sm text-yellow-300 font-medium">
+          <div className="mb-4 text-center text-sm text-green-200 font-medium bg-green-900/30 p-2 rounded">
             {message}
+          </div>
+        )}
+        {error && (
+          <div className="mb-4 text-center text-sm text-red-200 font-medium bg-red-900/30 p-2 rounded">
+            {error}
           </div>
         )}
 
@@ -42,38 +53,36 @@ function Register() {
           placeholder="Email"
           value={form.email}
           onChange={handleChange}
-          className="w-full mb-4 p-3 rounded-lg bg-white/20 border border-white/30 placeholder-white text-white focus:outline-none focus:ring-2 focus:ring-white"
+          className="w-full mb-4 p-3 rounded-lg bg-white/20 border border-white/30 placeholder-white/70 text-white focus:outline-none focus:ring-2 focus:ring-white"
           required
         />
 
         <input
           type="password"
           name="password"
-          placeholder="Password"
+          placeholder="Password (min 6 characters)"
           value={form.password}
           onChange={handleChange}
-          className="w-full mb-6 p-3 rounded-lg bg-white/20 border border-white/30 placeholder-white text-white focus:outline-none focus:ring-2 focus:ring-white"
+          className="w-full mb-6 p-3 rounded-lg bg-white/20 border border-white/30 placeholder-white/70 text-white focus:outline-none focus:ring-2 focus:ring-white"
           required
+          minLength={6}
         />
 
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <button
-            type="submit"
-            className="w-full sm:w-auto bg-white/30 hover:bg-white/50 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-200"
-          >
-            Create Account
-          </button>
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full bg-white/30 hover:bg-white/50 disabled:bg-white/10 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-200"
+        >
+          {loading ? "Creating Account..." : "Create Account"}
+        </button>
 
-          <p className="text-sm text-center sm:text-right text-white/80">
-            Already have an account?{' '}
-            <Link to="/login" className="underline hover:text-white font-semibold">
-              Login
-            </Link>
-          </p>
-        </div>
+        <p className="mt-4 text-sm text-center text-white/80">
+          Already have an account?{" "}
+          <Link to="/login" className="underline hover:text-white font-semibold">
+            Login
+          </Link>
+        </p>
       </form>
     </div>
   );
 }
-
-export default Register;

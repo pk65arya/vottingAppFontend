@@ -1,20 +1,26 @@
-// src/pages/ForgotPassword.jsx
 import { useState } from "react";
-import axios from "axios";
+import { Link } from "react-router-dom";
+import api from "../services/api";
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setMessage("");
+    setError("");
+    setLoading(true);
 
     try {
-      const res = await axios.post("https://voting-app-g3i0.onrender.com/api/v1/auth/forgotPassword", { email });
+      await api.post("/auth/forgotPassword", { email });
       setMessage("Password reset email sent! Check your inbox.");
     } catch (err) {
-      setMessage(err.response?.data?.message || "Failed to send reset email.");
+      setError(err.response?.data?.error || "Failed to send reset email.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -26,7 +32,8 @@ export default function ForgotPassword() {
       >
         <h2 className="text-2xl font-bold mb-4 text-center text-gray-700">Forgot Password</h2>
 
-        {message && <p className="text-sm text-center mb-4 text-blue-600">{message}</p>}
+        {message && <p className="text-sm text-center mb-4 text-green-600 bg-green-50 p-2 rounded">{message}</p>}
+        {error && <p className="text-sm text-center mb-4 text-red-600 bg-red-50 p-2 rounded">{error}</p>}
 
         <input
           type="email"
@@ -39,10 +46,15 @@ export default function ForgotPassword() {
 
         <button
           type="submit"
-          className="w-full bg-pink-500 text-white py-3 rounded-lg hover:bg-pink-600 transition"
+          disabled={loading}
+          className="w-full bg-pink-500 text-white py-3 rounded-lg hover:bg-pink-600 disabled:bg-pink-300 transition"
         >
-          Send Reset Link
+          {loading ? "Sending..." : "Send Reset Link"}
         </button>
+
+        <p className="mt-4 text-sm text-center text-gray-600">
+          <Link to="/login" className="text-pink-600 hover:underline">Back to Login</Link>
+        </p>
       </form>
     </div>
   );
